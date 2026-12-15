@@ -802,13 +802,11 @@ def test_completion_outputs_shell_script() -> None:
 
     assert result.exit_code == 0
     assert "#compdef ksops" in result.output
+    assert "_KSOPS_COMPLETE" in result.output
 
 
 def test_completion_reports_generation_error(monkeypatch) -> None:
-    def shell_complete(*args, **kwargs):
-        return 1
-
-    monkeypatch.setattr("ksops.cli.shell_complete", shell_complete)
+    monkeypatch.setattr("ksops.cli.get_completion_class", lambda shell: None)
 
     result = CliRunner().invoke(main, ["completion", "zsh"])
 
