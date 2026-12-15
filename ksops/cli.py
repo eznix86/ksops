@@ -2,13 +2,11 @@
 
 from __future__ import annotations
 
-import contextlib
-import io
 import sys
 from pathlib import Path
 
 import click
-from click.shell_completion import shell_complete
+from click.shell_completion import get_completion_class
 
 from . import __version__
 from .exceptions import KsopsError
@@ -45,12 +43,10 @@ def write_default_config(
 
 def _completion_script(shell: str) -> str:
     """Return Click's generated shell completion script."""
-    output = io.StringIO()
-    with contextlib.redirect_stdout(output):
-        exit_code = shell_complete(main, {}, "ksops", "_KSOPS_COMPLETE", f"{shell}_source")
-    if exit_code != 0:
+    completion_class = get_completion_class(shell)
+    if completion_class is None:
         raise KsopsError(f"Unsupported shell: {shell}")
-    return output.getvalue()
+    return completion_class(main, {}, "ksops", "_KSOPS_COMPLETE").source()
 
 
 @click.group()
